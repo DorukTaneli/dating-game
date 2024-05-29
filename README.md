@@ -27,3 +27,30 @@ You can check out the [create-t3-app GitHub repository](https://github.com/t3-os
 ## How do I deploy this?
 
 Follow our deployment guides for [Vercel](https://create.t3.gg/en/deployment/vercel), [Netlify](https://create.t3.gg/en/deployment/netlify) and [Docker](https://create.t3.gg/en/deployment/docker) for more information.
+
+## Database Schema
+```mermaid
+erDiagram
+    game 1--1+ trait: has
+    
+    trait {
+        serial id PK
+        integer game_id FK
+        text user_id
+        text content
+    }
+    
+    game {
+        serial id PK
+        text[] user_ids
+        text current_user_id
+    }
+```
+
+## Flows
+```mermaid
+sequenceDiagram
+    form ->> TraitController: create trait
+    TraitController ->> TraitService: create trait
+    TraitService ->> TraitRepository: create trait
+```
