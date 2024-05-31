@@ -1,11 +1,11 @@
 export class Trait {
     id: number;
     content: string;
-    game_id: number;
+    gameId: number;
 
-    public constructor(id: number, content: string, game_id: number) {
+    public constructor(id: number, content: string, gameId: number) {
         this.id = id;
         this.content = content;
-        this.game_id = game_id;
+        this.gameId = gameId;
     }
 }
