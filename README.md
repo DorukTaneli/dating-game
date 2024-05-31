@@ -31,19 +31,38 @@ Follow our deployment guides for [Vercel](https://create.t3.gg/en/deployment/ver
 ## Database Schema
 ```mermaid
 erDiagram
+    clerk_user 1+--1 user_game: plays
+    user_game 1--1+ game: plays
+    clerk_user 1--1+ trait: writes
+    partner 1+--1 game: belongs-to
+    clerk_user 1--1+ partner: dates
     game 1--1+ trait: has
+    partner 1--1+ trait: has
+    
+    clerk_user
+
+    game {
+        serial id PK
+        text current_user_id
+    }
+    
+    user_game {
+        integer game_id PK
+        text user_id PK "clerk user_id"
+    }
     
     trait {
         serial id PK
         integer game_id FK
-        text user_id
+        text author_id "clerk user_id"
+        integer partner_id FK
         text content
     }
     
-    game {
+    partner {
         serial id PK
-        text[] user_ids
-        text current_user_id
+        integer game_id FK
+        text partner_id "clerk user_id"
     }
 ```
 
