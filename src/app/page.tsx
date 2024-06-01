@@ -13,8 +13,10 @@ export default function HomePage() {
     }
 
     return (
-        <main className="flex flex-col min-h-screen items-center justify-center gap-12">
-            <button onClick={onStartGameClick} className="bg-slate-600 text-white rounded p-2 m-2">Start Game</button>
+        <main className="flex flex-col min-h-screen items-center justify-center gap-8 bg-slate-800">
+            <button onClick={onStartGameClick} className="bg-slate-600 text-white rounded p-2 m-2">Create Game</button>
+            {/*<button className="bg-slate-600 text-white rounded p-2 m-2">Join Game</button>*/}
+            {/*<button className="bg-slate-600 text-white rounded p-2 m-2">How to play</button>*/}
         </main>
     );
 }
