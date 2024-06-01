@@ -1,22 +1,20 @@
 'use client'
 
-import {pickTrait, submitTrait} from "~/server/trait/TraitController";
+import {startGame} from "~/server/game/GameController";
+import {type Game} from "~/server/game/Game";
+import {useRouter} from 'next/navigation'
 
 export default function HomePage() {
-  async function onPickTraitClick() {
-      document.getElementById('pickedTrait')!.innerText = await pickTrait();
-  }
+    const router = useRouter();
 
-  return (
-    <main className="flex flex-col min-h-screen items-center justify-center gap-12">
-      <form action={submitTrait} className="flex items-center justify-center">
-        <input type="text" name="content" placeholder="Enter a trait" className="border border-gray-300 rounded p-2 m-2" />
-        <button type="submit" className="bg-slate-600 text-white rounded p-2 m-2">
-          Submit
-        </button>
-      </form>
-      <button onClick={onPickTraitClick} className="bg-slate-600 text-white rounded p-2 m-2"> Pick Trait </button>
-      <p id="pickedTrait">  </p>
-    </main>
-  );
+    async function onStartGameClick() {
+        const game: Game = await startGame();
+        router.push(`/game/${game.id}`);
+    }
+
+    return (
+        <main className="flex flex-col min-h-screen items-center justify-center gap-12">
+            <button onClick={onStartGameClick} className="bg-slate-600 text-white rounded p-2 m-2">Start Game</button>
+        </main>
+    );
 }

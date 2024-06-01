@@ -3,10 +3,9 @@
 import {createTrait, getRandomTrait} from "~/server/trait/TraitService";
 
 export async function submitTrait(formData: FormData) : Promise<void> {
-    console.log(formData);
-    await createTrait(formData.get("content") as string);
+    await createTrait(formData.get("content") as string, parseInt(formData.get("gameId") as string));
 }
 
-export async function pickTrait() : Promise<string> {
-    return getRandomTrait();
+export async function pickTrait(gameId: number) : Promise<string> {
+    return getRandomTrait(gameId);
 }
