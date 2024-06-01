@@ -26,7 +26,9 @@ export default function RootLayout({
         <body>
           <header className="flex flex-row-reverse p-6 bg-slate-900" >
             <SignedOut>
-              <SignInButton/>
+              <SignInButton>
+                <button className="bg-slate-600 text-white rounded p-2">Sign in</button>
+              </SignInButton>
             </SignedOut>
             <SignedIn>
               <UserButton/>
