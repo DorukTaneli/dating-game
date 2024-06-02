@@ -66,10 +66,5 @@ erDiagram
     }
 ```
 
-## Flows
-```mermaid
-sequenceDiagram
-    form ->> TraitController: create trait
-    TraitController ->> TraitService: create trait
-    TraitService ->> TraitRepository: create trait
-```
+## Todo
+- [ ] next mdx
