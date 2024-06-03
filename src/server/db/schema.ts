@@ -5,33 +5,48 @@ import {
     pgTable,
     serial,
     integer,
+    smallint,
     text,
     index,
 } from "drizzle-orm/pg-core";
 
-
-export const trait = pgTable("trait", {
+export const player = pgTable("player", {
     id: serial("id").primaryKey(),
-    content: text("content").notNull(),
+    userId: text("user_id").notNull(),
+    nickname: text("nickname").notNull(),
     gameId: integer("game_id").notNull().references(() => game.id),
 }, (table) => {
     return {
-        idx_trait_game_id: index("idx_traits_game_id").on(table.gameId),
-    };
-});
-
-export const user_game = pgTable("user_game", {
-    id: serial("id").primaryKey(),
-    userId: text("user_id").notNull(),
-    gameId: integer("game_id").notNull(),
-}, (table) => {
-    return {
-        idx_user_game_user_id: index("idx_user_game_user_id").on(table.userId),
-        idx_user_game_game_id: index("idx_user_game_game_id").on(table.gameId),
+        idx_user_game_user_id: index("idx_player_user_id").on(table.userId),
+        idx_user_game_game_id: index("idx_player_game_id").on(table.gameId),
     };
 });
 
 export const game = pgTable("game", {
     id: serial("id").primaryKey(),
     password: text("password"),
+    userTurn: smallint("user_turn").notNull(),
+});
+
+export const partner = pgTable("partner", {
+    id: serial("id").primaryKey(),
+    playerId: integer("player_id").notNull().references(() => player.id),
+}, (table) => {
+    return {
+        idx_partner_player_id: index("idx_partner_player_id").on(table.playerId),
+    };
+});
+
+export const trait = pgTable("trait", {
+    id: serial("id").primaryKey(),
+    content: text("content").notNull(),
+    gameId: integer("game_id").notNull().references(() => game.id),
+    playerId: integer("player_id").notNull().references(() => player.id),
+    partnerId: integer("partner_id").references(() => partner.id),
+}, (table) => {
+    return {
+        idx_trait_game_id: index("idx_traits_game_id").on(table.gameId),
+        idx_trait_player_id: index("idx_traits_player_id").on(table.playerId),
+        idx_trait_partner_id: index("idx_traits_partner_id").on(table.partnerId),
+    };
 });

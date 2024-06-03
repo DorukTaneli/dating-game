@@ -31,40 +31,69 @@ Follow our deployment guides for [Vercel](https://create.t3.gg/en/deployment/ver
 ## Database Schema
 ```mermaid
 erDiagram
-    clerk_user 1+--1 user_game: plays
-    user_game 1--1+ game: plays
-    clerk_user 1--1+ trait: writes
-    partner 1+--1 game: belongs-to
-    clerk_user 1--1+ partner: dates
+    player 1+--1 game: plays
+    player 1--1+ trait: writes
+    player 1--1+ partner: dates
     game 1--1+ trait: has
     partner 1--1+ trait: has
-    
-    clerk_user
 
     game {
         serial id PK
-        text current_user_id
+        text password
+        smallint user_turn
     }
     
-    user_game {
-        integer game_id PK
-        text user_id PK "clerk user_id"
+    player {
+        serial id PK
+        integer game_id FK
+        text user_id "clerk user_id"
+        text nickname
+        
     }
     
     trait {
         serial id PK
         integer game_id FK
-        text author_id "clerk user_id"
+        text player_id FK
         integer partner_id FK
         text content
     }
     
     partner {
         serial id PK
-        integer game_id FK
-        text partner_id "clerk user_id"
+        integer player_id FK
     }
 ```
 
+## Flows
+
+### Create Game
+```mermaid
+sequenceDiagram
+    FE ->> GameService: createGame(gamePassword, playerNickname)
+    GameService ->> GameService: Get user_id from clerk
+    GameService ->> GameRepository: createGame(gamePassword, playerNickname, userId)
+    GameRepository ->> DB: Create player and game
+    GameRepository ->> GameService: game
+    GameService ->> FE: game
+    FE ->> FE: Redirect to /game/[gameId]
+``` 
+
+### Join Game
+```mermaid
+sequenceDiagram
+    FE ->> GameService: joinGame(gameId, gamePassword, playerNickname)
+    GameService ->> GameService: get user_id from clerk
+    GameService ->> GameRepository: canJoinGame(gameId, gamePassword)
+    GameRepository ->> GameService: boolean
+    alt canJoinGame == false
+        GameService ->> FE: gameId = null
+    end
+    GameService ->> GameRepository: joinGame(gameId, playerNickname, userId)
+    GameRepository ->> DB: Create player
+    GameRepository ->> GameService: gameId
+    GameService ->> FE: gameId
+    FE ->> FE: Redirect to /game/[gameId]
+```
+
 ## Todo
-- [ ] next mdx
