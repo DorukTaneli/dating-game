@@ -1,6 +1,6 @@
 'use client'
 
-import {pickTrait, submitTrait} from "~/server/trait/TraitController";
+import {createTrait, getRandomTrait} from "~/server/trait/TraitService";
 import {getPlayer} from "~/server/player/PlayerService";
 import {useState, useEffect} from "react";
 import {type Player} from "~/server/player/Player";
@@ -27,15 +27,16 @@ export default function Page({params}: { params: { gameId: number } }) {
     }
 
     async function onPickTraitClick() {
-        document.getElementById('pickedTrait')!.innerText = await pickTrait(params.gameId);
+        document.getElementById('pickedTrait')!.innerText = await getRandomTrait(params.gameId);
     }
 
     return (
         <main className="flex flex-col min-h-screen items-center justify-center gap-12">
             <div>GameId: {params.gameId}</div>
             <div>Player: {player.nickname}</div>
-            <form action={submitTrait} className="flex items-center justify-center">
+            <form action={createTrait} className="flex items-center justify-center">
                 <input type="hidden" name="gameId" value={params.gameId}/>
+                <input type="hidden" name="playerId" value={player.id}/>
                 <input type="text" name="content" placeholder="Enter a trait"
                        className="border border-gray-300 rounded p-2 m-2"/>
                 <button type="submit" className="bg-rose-600 text-white rounded p-2 m-2">
