@@ -1,9 +1,9 @@
 'use server'
 
 import {currentUser} from "@clerk/nextjs/server";
-import {checkGameAndPassword, createGameInDb, joinGameInDb} from "~/server/game/GameRepository";
+import {getGame, insertGame} from "~/server/game/GameRepository";
+import {createPlayer} from "~/server/player/PlayerService";
 import {type Game} from "~/server/game/Game";
-import * as console from "node:console";
 
 export async function createGame(formData: FormData): Promise<Game> {
     const user = await currentUser()
@@ -11,21 +11,26 @@ export async function createGame(formData: FormData): Promise<Game> {
         throw new Error('User not authenticated')
     }
 
-    // Use `user` to render user details or create UI elements
-    return createGameInDb(formData.get('password') as string | null, user.id);
+    const game = await insertGame(formData.get('password') as string | null);
+    await createPlayer(game.id, formData.get('nickname') as string);
+    return game;
 }
 
-export async function joinGame(formData: FormData): Promise<number | null> {
+export async function joinGame(formData: FormData): Promise<Game | null> {
     const user = await currentUser()
     if (user == null) {
         throw new Error('User not authenticated')
     }
 
-    const canJoin = await checkGameAndPassword(parseInt(formData.get('gameId') as string), formData.get('password') as string | null);
-
-    if (!canJoin) {
+    const game = await getGame(parseInt(formData.get('gameId') as string));
+    if (game == null) { // Game not found
+        return null;
+    }
+    if (game.password !== formData.get('password')) { // Incorrect password
         return null;
     }
 
-    return await joinGameInDb(parseInt(formData.get('gameId') as string), user.id);
+    await createPlayer(game.id, formData.get('nickname') as string);
+
+    return game;
 }
