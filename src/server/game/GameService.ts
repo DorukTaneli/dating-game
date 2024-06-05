@@ -1,7 +1,7 @@
 'use server'
 
 import {currentUser} from "@clerk/nextjs/server";
-import {getGame, insertGame} from "~/server/game/GameRepository";
+import {getGame, insertGame, selectGameState} from "~/server/game/GameRepository";
 import {createPlayer} from "~/server/player/PlayerService";
 import {type Game} from "~/server/game/Game";
 
@@ -33,4 +33,13 @@ export async function joinGame(formData: FormData): Promise<Game | null> {
     await createPlayer(game.id, formData.get('nickname') as string);
 
     return game;
+}
+
+export async function getGameState(gameId: number) {
+    const user = await currentUser()
+    if (user == null) {
+        throw new Error('User not authenticated')
+    }
+
+    return selectGameState(gameId);
 }

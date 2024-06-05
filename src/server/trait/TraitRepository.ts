@@ -1,6 +1,6 @@
 'use server'
 
-import {sql, eq} from 'drizzle-orm'
+import {sql, and, eq, ne} from 'drizzle-orm'
 import {db} from "~/server/db";
 import {trait} from "~/server/db/schema";
 import type {Trait} from "~/server/trait/Trait";
@@ -10,12 +10,25 @@ export async function insertTrait(traitContent: string, gameId: number, playerId
     return result[0]!;
 }
 
-export async function selectRandomTrait(gameId: number) : Promise<Trait> {
-    const result = await db
+export async function selectAndUpdateTrait(gameId: number, playerId: number, partnerId: number) : Promise<Trait> {
+    const [result] = await db
         .select()
         .from(trait)
-        .where(eq(trait.gameId, gameId))
+        .where(
+            and(
+                eq(trait.gameId, gameId),
+                ne(trait.playerId, playerId),
+                eq(trait.picked, false)))
         .orderBy(sql`RANDOM()`)
         .limit(1);
-    return result[0]!;
+
+    if (result == null) {
+        throw new Error('No trait left for player to select');
+    }
+
+    await db.update(trait)
+        .set({picked: true, partnerId: partnerId})
+        .where(eq(trait.id, result.id));
+
+    return result;
 }

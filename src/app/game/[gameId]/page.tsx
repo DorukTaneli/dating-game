@@ -1,7 +1,8 @@
 'use client'
 
-import {createTrait, getRandomTrait} from "~/server/trait/TraitService";
+import {createTrait, pickTrait} from "~/server/trait/TraitService";
 import {getPlayer} from "~/server/player/PlayerService";
+import {getGameState} from "~/server/game/GameService";
 import {useState, useEffect} from "react";
 import {type Player} from "~/server/player/Player";
 import {useRouter} from 'next/navigation'
@@ -9,6 +10,7 @@ import {useRouter} from 'next/navigation'
 export default function Page({params}: { params: { gameId: number } }) {
     const router = useRouter();
     const [player, setPlayer] = useState(null as Player | null);
+    const [gameState, setGameState] = useState(null as { playerNickname: string, partnerTrait: string }[] | null);
 
     useEffect(() => {
         const getPlayerAsync = async () => {
@@ -18,16 +20,29 @@ export default function Page({params}: { params: { gameId: number } }) {
             }
             setPlayer(currentPlayer);
         }
-        
         void getPlayerAsync()
     }, [router, params.gameId]);
+
+    useEffect(() => {
+        async function getGameStateAsync(){
+            const currentGameState = await getGameState(params.gameId);
+            setGameState(currentGameState);
+        }
+
+        const interval = setInterval(() => {
+            getGameStateAsync()
+                .catch(console.error); // Always handle errors
+        }, 2000); // Adjust the interval time as needed, here it's 2000 milliseconds (2 seconds)
+
+        return () => clearInterval(interval); // This is important to clear the interval when the component unmounts
+    }, [params.gameId]);
 
     if (player == null) {
         return <div>Loading...</div>;
     }
 
     async function onPickTraitClick() {
-        document.getElementById('pickedTrait')!.innerText = await getRandomTrait(params.gameId);
+        document.getElementById('pickedTrait')!.innerText = await pickTrait(params.gameId, player!.id);
     }
 
     return (
@@ -45,6 +60,17 @@ export default function Page({params}: { params: { gameId: number } }) {
             </form>
             <button onClick={onPickTraitClick} className="bg-rose-600 text-white rounded p-2 m-2"> Pick Trait</button>
             <p id="pickedTrait"></p>
+            {/*<button onClick={onDumpClick} className="bg-rose-600 text-white rounded p-2 m-2"> Dump</button>*/}
+            <div>
+                <h2>Game State</h2>
+                <ul>
+                    {gameState?.map((state, index) => (
+                        <li key={index}>
+                            {state.playerNickname} - {state.partnerTrait}
+                        </li>
+                    ))}
+                </ul>
+            </div>
         </main>
     );
 }
