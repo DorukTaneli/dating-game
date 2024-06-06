@@ -7,8 +7,14 @@ import {
     integer,
     smallint,
     text,
-    index,
+    index, boolean,
 } from "drizzle-orm/pg-core";
+
+export const game = pgTable("game", {
+    id: serial("id").primaryKey(),
+    password: text("password"),
+    userTurn: smallint("user_turn").notNull(),
+});
 
 export const player = pgTable("player", {
     id: serial("id").primaryKey(),
@@ -22,12 +28,6 @@ export const player = pgTable("player", {
     };
 });
 
-export const game = pgTable("game", {
-    id: serial("id").primaryKey(),
-    password: text("password"),
-    userTurn: smallint("user_turn").notNull(),
-});
-
 export const partner = pgTable("partner", {
     id: serial("id").primaryKey(),
     playerId: integer("player_id").notNull().references(() => player.id),
@@ -37,9 +37,20 @@ export const partner = pgTable("partner", {
     };
 });
 
+export const current_partner = pgTable("current_partner", {
+    id: serial("id").primaryKey(),
+    playerId: integer("player_id").notNull().unique().references(() => player.id),
+    partnerId: integer("partner_id").notNull().references(() => partner.id),
+}, (table) => {
+    return {
+        idx_current_partner_player_id: index("idx_current_partner_player_id").on(table.playerId),
+    };
+});
+
 export const trait = pgTable("trait", {
     id: serial("id").primaryKey(),
     content: text("content").notNull(),
+    picked: boolean("picked").notNull().default(false),
     gameId: integer("game_id").notNull().references(() => game.id),
     playerId: integer("player_id").notNull().references(() => player.id),
     partnerId: integer("partner_id").references(() => partner.id),
