@@ -10,3 +10,7 @@ export async function createPartner(playerId: number): Promise<Partner> {
 export async function getCurrentPartner(playerId: number): Promise<Partner> {
     return selectCurrentPartner(playerId);
 }
+
+export async function dumpPartner(formData: FormData): Promise<void> {
+    await createPartner(parseInt(formData.get('playerId') as string));
+}

@@ -3,7 +3,7 @@
 import {db} from "~/server/db";
 import {game, player, current_partner, trait} from "~/server/db/schema";
 import type {Game} from "~/server/game/Game";
-import {eq} from "drizzle-orm";
+import {eq, sql} from "drizzle-orm";
 
 export async function insertGame(password: string | null): Promise<Game> {
     const [createdGame] = await db.insert(game).values({password: password, userTurn: 1}).returning();
@@ -20,10 +20,13 @@ export async function getGame(gameId: number): Promise<Game | null> {
 
 export async function selectGameState(gameId: number){
     return db
-        .select({playerNickname: player.nickname, partnerTrait: trait.content})
+        .select({
+            playerNickname: player.nickname,
+            partnerTraits: sql<string[]>`ARRAY_AGG(${trait.content})`})
         .from(game)
         .innerJoin(player, eq(player.gameId, game.id))
         .innerJoin(current_partner, eq(current_partner.playerId, player.id))
         .innerJoin(trait, eq(trait.partnerId, current_partner.partnerId))
-        .where(eq(game.id, gameId));
+        .where(eq(game.id, gameId))
+        .groupBy(player.nickname);
 }
