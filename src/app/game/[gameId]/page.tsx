@@ -3,10 +3,11 @@
 import {createTrait, pickTrait} from "~/server/trait/TraitService";
 import {getPlayer} from "~/server/player/PlayerService";
 import {getGameState} from "~/server/game/GameService";
-import {useState, useEffect} from "react";
+import React, {useState, useEffect} from "react";
 import {type Player} from "~/server/player/Player";
 import {useRouter} from 'next/navigation'
 import {dumpPartner} from "~/server/partner/PartnerService";
+import {useFormStatus} from "react-dom";
 
 export default function Page({params}: { params: { gameId: number } }) {
     const router = useRouter();
@@ -50,11 +51,11 @@ export default function Page({params}: { params: { gameId: number } }) {
         <main className="flex flex-col min-h-screen items-center justify-center gap-12">
             <div>GameId: {params.gameId}</div>
             <div>Player: {player.nickname}</div>
-            <form action={createTrait} className="flex items-center justify-center">
+            <form action={createTrait} onSubmit={resetForm} className="flex items-center justify-center">
                 <input type="hidden" name="gameId" value={params.gameId}/>
                 <input type="hidden" name="playerId" value={player.id}/>
                 <input type="text" name="content" placeholder="Enter a trait" className="border border-gray-300 rounded p-2 m-2"/>
-                <button type="submit" className="bg-rose-600 text-white rounded p-2 m-2">Submit</button>
+                <Button text="Add Trait" pendingText="Adding Trait"/>
             </form>
             <button onClick={onPickTraitClick} className="bg-rose-600 text-white rounded p-2 m-2">Pick Trait</button>
             <p id="pickedTrait"></p>
@@ -75,4 +76,19 @@ export default function Page({params}: { params: { gameId: number } }) {
             </div>
         </main>
     );
+}
+
+function resetForm(event: React.FormEvent<HTMLFormElement>) {
+    const form = event.currentTarget;
+    form.reset();
+}
+
+function Button(props: { text: string, pendingText: string}) {
+    const {pending} = useFormStatus()
+
+    return (
+        <button type="submit" disabled={pending} className="bg-rose-600 text-white rounded p-2 m-2">
+            {pending ? props.pendingText : props.text}
+        </button>
+    )
 }
