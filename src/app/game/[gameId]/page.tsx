@@ -47,11 +47,18 @@ export default function Page({params}: { params: { gameId: number } }) {
         document.getElementById('pickedTrait')!.innerText = await pickTrait(params.gameId, player!.id);
     }
 
+    async function handleCreateTraitSubmit(event: React.FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        const form = event.currentTarget;
+        await createTrait(new FormData(form));
+        form.reset(); // Clear the form
+    }
+
     return (
         <main className="flex flex-col min-h-screen items-center justify-center gap-12">
             <div>GameId: {params.gameId}</div>
             <div>Player: {player.nickname}</div>
-            <form action={createTrait} onSubmit={resetForm} className="flex items-center justify-center">
+            <form onSubmit={handleCreateTraitSubmit} className="flex items-center justify-center">
                 <input type="hidden" name="gameId" value={params.gameId}/>
                 <input type="hidden" name="playerId" value={player.id}/>
                 <input type="text" name="content" placeholder="Enter a trait" className="border border-gray-300 rounded p-2 m-2"/>
@@ -76,11 +83,6 @@ export default function Page({params}: { params: { gameId: number } }) {
             </div>
         </main>
     );
-}
-
-function resetForm(event: React.FormEvent<HTMLFormElement>) {
-    const form = event.currentTarget;
-    form.reset();
 }
 
 function Button(props: { text: string, pendingText: string}) {
