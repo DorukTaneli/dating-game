@@ -2,6 +2,7 @@
 
 import { joinGame } from "~/server/game/GameService";
 import {useRouter} from 'next/navigation'
+import {useFormStatus} from "react-dom";
 
 export default function Page() {
     const router = useRouter();
@@ -18,17 +19,25 @@ export default function Page() {
     return (
         <main className="flex flex-col min-h-screen items-center justify-center gap-12">
             <form action={onJoinGameClick} className="flex flex-col items-end">
-                <input type="text" name="gameId" placeholder="Game Id"
+                <input type="text" name="gameId" placeholder="Game Id" required
                        className="border border-gray-300 rounded p-2 m-2"/>
                 <input type="text" name="password" placeholder="Game Password"
                        className="border border-gray-300 rounded p-2 m-2"/>
-                <input type="text" name="nickname" placeholder="Pick a nickname"
+                <input type="text" name="nickname" placeholder="Pick a nickname" required
                        className="border border-gray-300 rounded p-2 m-2"/>
-                <button type="submit" className="bg-rose-600 text-white rounded p-2 m-2">
-                    Join Game
-                </button>
+                <JoinButton text="Join Game" pendingText="Joining..." />
             </form>
             <p id="message"></p>
         </main>
     );
+}
+
+function JoinButton(props: { text: string, pendingText: string}) {
+    const {pending} = useFormStatus()
+
+    return (
+        <button type="submit" disabled={pending} className="bg-rose-600 text-white rounded p-2 m-2">
+            {pending ? props.pendingText : props.text}
+        </button>
+    )
 }
