@@ -26,7 +26,7 @@ export default function Page() {
     );
 }
 
-export function CreateButton(props: { text: string, pendingText: string}) {
+function CreateButton(props: { text: string, pendingText: string}) {
     const {pending} = useFormStatus()
 
     return (

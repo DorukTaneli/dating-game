@@ -32,7 +32,7 @@ export default function Page() {
     );
 }
 
-export function JoinButton(props: { text: string, pendingText: string}) {
+function JoinButton(props: { text: string, pendingText: string}) {
     const {pending} = useFormStatus()
 
     return (
