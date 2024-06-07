@@ -1,12 +1,13 @@
 'use server'
 
 import {db} from "~/server/db";
+import {eq, sql} from "drizzle-orm";
 import {game, player, current_partner, trait} from "~/server/db/schema";
 import type {Game} from "~/server/game/Game";
-import {eq, sql} from "drizzle-orm";
+import {type PlayerState} from "~/server/game/GameState";
 
 export async function insertGame(password: string | null): Promise<Game> {
-    const [createdGame] = await db.insert(game).values({password: password, userTurn: 1}).returning();
+    const [createdGame] = await db.insert(game).values({password: password}).returning();
     if (createdGame == null) {
         throw new Error('Failed to create game');
     }
@@ -18,11 +19,12 @@ export async function getGame(gameId: number): Promise<Game | null> {
     return selectedGame!;
 }
 
-export async function selectGameState(gameId: number){
+export async function selectGameState(gameId: number): Promise<PlayerState[]> {
     return db
         .select({
-            playerNickname: player.nickname,
-            partnerTraits: sql<string[]>`ARRAY_AGG(${trait.content})`})
+            nickname: player.nickname,
+            partnerTraits: sql<string[]>`ARRAY_AGG(${trait.content})`
+        })
         .from(game)
         .innerJoin(player, eq(player.gameId, game.id))
         .innerJoin(current_partner, eq(current_partner.playerId, player.id))

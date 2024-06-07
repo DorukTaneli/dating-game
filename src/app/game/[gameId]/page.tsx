@@ -8,11 +8,12 @@ import {type Player} from "~/server/player/Player";
 import {useRouter} from 'next/navigation'
 import {dumpPartner} from "~/server/partner/PartnerService";
 import {useFormStatus} from "react-dom";
+import {type GameState} from "~/server/game/GameState";
 
 export default function Page({params}: { params: { gameId: number } }) {
     const router = useRouter();
     const [player, setPlayer] = useState(null as Player | null);
-    const [gameState, setGameState] = useState(null as {playerNickname: string, partnerTraits: string[]}[] | null);
+    const [gameState, setGameState] = useState(null as GameState | null);
 
     useEffect(() => {
         const getPlayerAsync = async () => {
@@ -44,7 +45,11 @@ export default function Page({params}: { params: { gameId: number } }) {
     }
 
     async function onPickTraitClick() {
-        document.getElementById('pickedTrait')!.innerText = await pickTrait(params.gameId, player!.id);
+        try {
+            document.getElementById('pickedTrait')!.innerText = await pickTrait(params.gameId, player!.id);
+        } catch {
+            window.alert("No trait left to pick that isn't written by you!")
+        }
     }
 
     async function handleCreateTraitSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -70,13 +75,14 @@ export default function Page({params}: { params: { gameId: number } }) {
                 <input type="hidden" name="playerId" value={player.id}/>
                 <button type="submit" className="bg-rose-600 text-white rounded p-2 m-2">Dump Partner</button>
             </form>
-            <div>
-                <h2>Game State</h2>
+            <div className="prose">
+                <h1>Game State</h1>
+                <h2>{gameState?.currentTurnsPlayer.nickname}&#39;s turn</h2>
                 <ul>
-                    {gameState?.map((state, index) => (
+                    {gameState?.playerStates.map((PlayerState, index) => (
                         <li key={index}>
-                            <p>Player: {state.playerNickname}</p>
-                            <p>Partner Traits: {state.partnerTraits.join(', ')}</p>
+                            <p>{PlayerState.nickname}</p>
+                            <p>Partner Traits: {PlayerState.partnerTraits.join(' | ')}</p>
                         </li>
                     ))}
                 </ul>
