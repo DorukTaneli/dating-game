@@ -14,9 +14,9 @@ export async function createTrait(formData: FormData): Promise<void> {
         );
 }
 
-export async function pickTrait(gameId: number, playerId: number): Promise<string> {
+export async function pickTrait(gameId: number, playerId: number): Promise<Trait | null> {
     const partner: Partner = await getCurrentPartner(playerId);
-    const trait: Trait = await selectAndUpdateTrait(gameId, playerId, partner.id);
+    const trait: Trait | null = await selectAndUpdateTrait(gameId, playerId, partner.id);
     await nextTurn(gameId, playerId);
-    return trait.content;
+    return trait;
 }

@@ -10,8 +10,8 @@ export async function insertTrait(traitContent: string, gameId: number, playerId
     return result[0]!;
 }
 
-export async function selectAndUpdateTrait(gameId: number, playerId: number, partnerId: number) : Promise<Trait> {
-    const [result] = await db
+export async function selectAndUpdateTrait(gameId: number, playerId: number, partnerId: number) : Promise<Trait | null> {
+    const result: Trait[] = await db
         .select()
         .from(trait)
         .where(
@@ -22,13 +22,13 @@ export async function selectAndUpdateTrait(gameId: number, playerId: number, par
         .orderBy(sql`RANDOM()`)
         .limit(1);
 
-    if (result == null) {
-        throw new Error('No trait left for player to select');
+    if (result[0] != null) {
+        await db.update(trait)
+            .set({picked: true, partnerId: partnerId})
+            .where(eq(trait.id, result[0].id));
+
+        return result[0];
     }
 
-    await db.update(trait)
-        .set({picked: true, partnerId: partnerId})
-        .where(eq(trait.id, result.id));
-
-    return result;
+    return null;
 }
