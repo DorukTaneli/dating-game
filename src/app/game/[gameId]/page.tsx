@@ -14,6 +14,7 @@ export default function Page({params}: { params: { gameId: number } }) {
     const router = useRouter();
     const [player, setPlayer] = useState(null as Player | null);
     const [gameState, setGameState] = useState(null as GameState | null);
+    const [isTurn, setIsTurn] = useState(false);
 
     useEffect(() => {
         const getPlayerAsync = async () => {
@@ -30,6 +31,8 @@ export default function Page({params}: { params: { gameId: number } }) {
         async function getGameStateAsync(){
             const currentGameState = await getGameState(params.gameId);
             setGameState(currentGameState);
+            console.log("isTurn: ", currentGameState.currentTurnsPlayer.id === player?.id);
+            setIsTurn(currentGameState.currentTurnsPlayer.id === player?.id);
         }
 
         const interval = setInterval(() => {
@@ -38,7 +41,7 @@ export default function Page({params}: { params: { gameId: number } }) {
         }, 2000); // Adjust the interval time as needed, here it's 2000 milliseconds (2 seconds)
 
         return () => clearInterval(interval); // This is important to clear the interval when the component unmounts
-    }, [params.gameId]);
+    }, [params.gameId, player?.id]);
 
     if (player == null || gameState == null) {
         return <div>Loading...</div>;
@@ -50,6 +53,7 @@ export default function Page({params}: { params: { gameId: number } }) {
         } catch {
             window.alert("No trait left to pick that isn't written by you!")
         }
+        setIsTurn(false);
     }
 
     async function handleCreateTraitSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -70,15 +74,14 @@ export default function Page({params}: { params: { gameId: number } }) {
                 <AddTraitButton text="Add Trait" pendingText="Adding Trait"/>
             </form>
             <form action={onPickTraitClick} className="flex items-center justify-center">
-                <PickTraitButton shouldWait={gameState.currentTurnsPlayer.id !== player.id}/>
+                <PickTraitButton shouldWait={!isTurn}/>
             </form>
             <p id="pickedTrait"></p>
             <form action={dumpPartner} className="flex items-center justify-center">
                 <input type="hidden" name="playerId" value={player.id}/>
-                <button type="submit" disabled={gameState.currentTurnsPlayer.id !== player.id} className="bg-rose-600 disabled:bg-gray-400 text-white rounded p-2 m-2">Dump Partner</button>
+                <button type="submit" disabled={!isTurn} className="bg-rose-600 disabled:bg-gray-400 text-white rounded p-2 m-2">Dump Partner</button>
             </form>
             <div className="prose">
-                <h1>Game State</h1>
                 <h2>{gameState?.currentTurnsPlayer.nickname}&#39;s turn</h2>
                 <ul>
                     {gameState?.playerStates.map((PlayerState, index) => (
