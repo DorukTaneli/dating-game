@@ -48,11 +48,8 @@ export default function Page({params}: { params: { gameId: number } }) {
     }
 
     async function onPickTraitClick() {
-        try {
-            document.getElementById('pickedTrait')!.innerText = await pickTrait(params.gameId, player!.id);
-        } catch {
-            window.alert("No trait left to pick that isn't written by you!")
-        }
+        const trait = await pickTrait(params.gameId, player!.id);
+        document.getElementById('pickedTrait')!.innerText = trait?.content ?? "No trait left that isn't written by you."
         setIsTurn(false);
     }
 
@@ -70,7 +67,7 @@ export default function Page({params}: { params: { gameId: number } }) {
             <form onSubmit={handleCreateTraitSubmit} className="flex items-center justify-center">
                 <input type="hidden" name="gameId" value={params.gameId}/>
                 <input type="hidden" name="playerId" value={player.id}/>
-                <input type="text" name="content" placeholder="Enter a trait" className="border border-gray-300 rounded p-2 m-2"/>
+                <input type="text" name="content" placeholder="Enter a trait" required className="border border-gray-300 rounded p-2 m-2"/>
                 <AddTraitButton text="Add Trait" pendingText="Adding Trait"/>
             </form>
             <form action={onPickTraitClick} className="flex items-center justify-center">
@@ -83,6 +80,7 @@ export default function Page({params}: { params: { gameId: number } }) {
             </form>
             <div className="prose">
                 <h2>{gameState?.currentTurnsPlayer.nickname}&#39;s turn</h2>
+                <p>{gameState?.remainingTraits} trait(s) left</p>
                 <ul>
                     {gameState?.playerStates.map((PlayerState, index) => (
                         <li key={index}>

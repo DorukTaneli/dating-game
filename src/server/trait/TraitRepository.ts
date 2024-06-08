@@ -1,6 +1,6 @@
 'use server'
 
-import {sql, and, eq, ne} from 'drizzle-orm'
+import {sql, and, eq, ne, count} from 'drizzle-orm'
 import {db} from "~/server/db";
 import {trait} from "~/server/db/schema";
 import type {Trait} from "~/server/trait/Trait";
@@ -10,8 +10,8 @@ export async function insertTrait(traitContent: string, gameId: number, playerId
     return result[0]!;
 }
 
-export async function selectAndUpdateTrait(gameId: number, playerId: number, partnerId: number) : Promise<Trait> {
-    const [result] = await db
+export async function selectAndUpdateTrait(gameId: number, playerId: number, partnerId: number) : Promise<Trait | null> {
+    const result: Trait[] = await db
         .select()
         .from(trait)
         .where(
@@ -22,13 +22,29 @@ export async function selectAndUpdateTrait(gameId: number, playerId: number, par
         .orderBy(sql`RANDOM()`)
         .limit(1);
 
-    if (result == null) {
-        throw new Error('No trait left for player to select');
+    if (result[0] != null) {
+        await db.update(trait)
+            .set({picked: true, partnerId: partnerId})
+            .where(eq(trait.id, result[0].id));
+
+        return result[0];
     }
 
-    await db.update(trait)
-        .set({picked: true, partnerId: partnerId})
-        .where(eq(trait.id, result.id));
+    return null;
+}
 
-    return result;
+export async function numberOfRemainingTraits(gameId: number) : Promise<number> {
+    const [traitCount] = await db
+        .select({count: count()})
+        .from(trait)
+        .where(
+            and(
+                eq(trait.gameId, gameId),
+                eq(trait.picked, false)));
+
+    if (traitCount == null) {
+        throw new Error('Could not count remaining traits');
+    }
+
+    return traitCount.count;
 }
