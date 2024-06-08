@@ -5,7 +5,6 @@ import {
     pgTable,
     serial,
     integer,
-    smallint,
     text,
     index, boolean,
 } from "drizzle-orm/pg-core";
@@ -13,7 +12,16 @@ import {
 export const game = pgTable("game", {
     id: serial("id").primaryKey(),
     password: text("password"),
-    userTurn: smallint("user_turn").notNull(),
+});
+
+export const turn = pgTable("turn", {
+    id: serial("id").primaryKey(),
+    gameId: integer("game_id").notNull().unique().references(() => game.id),
+    playerId: integer("player_id").notNull().references(() => player.id),
+}, (table) => {
+    return {
+        idx_turn_game_id: index("idx_turn_game_id").on(table.gameId),
+    };
 });
 
 export const player = pgTable("player", {
@@ -23,8 +31,8 @@ export const player = pgTable("player", {
     gameId: integer("game_id").notNull().references(() => game.id),
 }, (table) => {
     return {
-        idx_user_game_user_id: index("idx_player_user_id").on(table.userId),
-        idx_user_game_game_id: index("idx_player_game_id").on(table.gameId),
+        idx_player_user_id: index("idx_player_user_id").on(table.userId),
+        idx_player_game_id: index("idx_player_game_id").on(table.gameId),
     };
 });
 

@@ -3,18 +3,26 @@
 ## Database Schema
 ```mermaid
 erDiagram
+    player 1--1 turn: plays
     player 1+--1 game: plays
     player 1--1+ trait: writes
     player 1--1+ partner: ex
     player 1--1 current_partner: dates
     current_partner 1--1 partner: is
     game 1--1+ trait: has
+    turn 1--1 game: in
     partner 1--1+ trait: has
 
     game {
         serial id PK
         text password
         smallint user_turn
+    }
+    
+    turn {
+        serial id PK
+        integer game_id FK
+        integer player_id FK
     }
     
     player {
