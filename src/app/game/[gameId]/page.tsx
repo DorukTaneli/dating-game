@@ -40,7 +40,7 @@ export default function Page({params}: { params: { gameId: number } }) {
         return () => clearInterval(interval); // This is important to clear the interval when the component unmounts
     }, [params.gameId]);
 
-    if (player == null) {
+    if (player == null || gameState == null) {
         return <div>Loading...</div>;
     }
 
@@ -67,13 +67,15 @@ export default function Page({params}: { params: { gameId: number } }) {
                 <input type="hidden" name="gameId" value={params.gameId}/>
                 <input type="hidden" name="playerId" value={player.id}/>
                 <input type="text" name="content" placeholder="Enter a trait" className="border border-gray-300 rounded p-2 m-2"/>
-                <Button text="Add Trait" pendingText="Adding Trait"/>
+                <AddTraitButton text="Add Trait" pendingText="Adding Trait"/>
             </form>
-            <button onClick={onPickTraitClick} className="bg-rose-600 text-white rounded p-2 m-2">Pick Trait</button>
+            <form action={onPickTraitClick} className="flex items-center justify-center">
+                <PickTraitButton shouldWait={gameState.currentTurnsPlayer.id !== player.id}/>
+            </form>
             <p id="pickedTrait"></p>
             <form action={dumpPartner} className="flex items-center justify-center">
                 <input type="hidden" name="playerId" value={player.id}/>
-                <button type="submit" className="bg-rose-600 text-white rounded p-2 m-2">Dump Partner</button>
+                <button type="submit" disabled={gameState.currentTurnsPlayer.id !== player.id} className="bg-rose-600 disabled:bg-gray-400 text-white rounded p-2 m-2">Dump Partner</button>
             </form>
             <div className="prose">
                 <h1>Game State</h1>
@@ -91,12 +93,22 @@ export default function Page({params}: { params: { gameId: number } }) {
     );
 }
 
-function Button(props: { text: string, pendingText: string}) {
-    const {pending} = useFormStatus()
+function AddTraitButton(props: { text: string, pendingText: string}) {
+    const {pending} = useFormStatus();
 
     return (
         <button type="submit" disabled={pending} className="bg-rose-600 text-white rounded p-2 m-2">
             {pending ? props.pendingText : props.text}
         </button>
-    )
+    );
+}
+
+function PickTraitButton(props: {shouldWait: boolean}) {
+    const {pending} = useFormStatus();
+
+    return (
+        <button type="submit" disabled={props.shouldWait || pending} className="bg-rose-600 disabled:bg-gray-400 text-white rounded p-2 m-2">
+            {pending ? "Picking Trait" : "Pick Trait"}
+        </button>
+    );
 }
