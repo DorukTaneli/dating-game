@@ -80,6 +80,7 @@ export default function Page({params}: { params: { gameId: number } }) {
             </form>
             <div className="prose">
                 <h2>{gameState?.currentTurnsPlayer.nickname}&#39;s turn</h2>
+                <p>{gameState?.remainingTraits} trait(s) left</p>
                 <ul>
                     {gameState?.playerStates.map((PlayerState, index) => (
                         <li key={index}>

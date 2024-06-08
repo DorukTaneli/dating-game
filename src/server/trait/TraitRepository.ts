@@ -1,6 +1,6 @@
 'use server'
 
-import {sql, and, eq, ne} from 'drizzle-orm'
+import {sql, and, eq, ne, count} from 'drizzle-orm'
 import {db} from "~/server/db";
 import {trait} from "~/server/db/schema";
 import type {Trait} from "~/server/trait/Trait";
@@ -31,4 +31,20 @@ export async function selectAndUpdateTrait(gameId: number, playerId: number, par
     }
 
     return null;
+}
+
+export async function numberOfRemainingTraits(gameId: number) : Promise<number> {
+    const [traitCount] = await db
+        .select({count: count()})
+        .from(trait)
+        .where(
+            and(
+                eq(trait.gameId, gameId),
+                eq(trait.picked, false)));
+
+    if (traitCount == null) {
+        throw new Error('Could not count remaining traits');
+    }
+
+    return traitCount.count;
 }

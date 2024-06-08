@@ -7,6 +7,7 @@ import {type Game} from "~/server/game/Game";
 import {type GameState} from "~/server/game/GameState";
 import {insertTurn} from "~/server/turn/TurnRepository";
 import {selectCurrentTurnsPlayer} from "~/server/player/PlayerRepository";
+import {numberOfRemainingTraits} from "~/server/trait/TraitRepository";
 
 export async function createGame(formData: FormData): Promise<Game> {
     const user = await currentUser()
@@ -45,6 +46,7 @@ export async function getGameState(gameId: number): Promise<GameState> {
         throw new Error('User not authenticated')
     }
     const currentTurnsPlayer = await selectCurrentTurnsPlayer(gameId);
+    const remainingTraits = await numberOfRemainingTraits(gameId);
     const playerStates = await selectGameState(gameId);
-    return {currentTurnsPlayer, playerStates};
+    return {currentTurnsPlayer, remainingTraits, playerStates};
 }
